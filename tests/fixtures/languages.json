@@ -1,0 +1,21 @@
+{
+  "languages": [
+    {
+      "nativeName": "Mongol",
+      "code": "mn",
+      "name": "Mongolian",
+      "locales": [
+        {
+          "code": "mn_cy",
+          "name": "Mongolian (Cyrillic)",
+          "nativeName": "Монгол"
+        }
+      ]
+    },
+    {
+      "nativeName": "English",
+      "code": "en",
+      "name": "English"
+    }
+  ]
+}

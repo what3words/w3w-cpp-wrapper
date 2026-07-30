@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "bbox": [-0.195543, 51.520833, -0.195499, 51.52086],
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-0.195521, 51.520847]
+      },
+      "properties": {
+        "country": "GB",
+        "nearestPlace": "Bayswater, London",
+        "words": "filled.count.soap",
+        "language": "en",
+        "locale": null,
+        "map": "https://w3w.co/filled.count.soap"
+      }
+    }
+  ]
+}

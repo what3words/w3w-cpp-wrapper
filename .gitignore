@@ -1,0 +1,15 @@
+/build*/
+/out/
+/dist/
+/stage*/
+/vcpkg_installed/
+.env
+/.cache/
+/.idea/
+/.vscode/
+CMakeUserPresets.json
+compile_commands.json
+*.user
+*.suo
+*.VC.db
+*.VC.opendb

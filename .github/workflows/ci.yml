@@ -1,0 +1,121 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows MSVC
+            os: windows-latest
+            configure: cmake -S . -B build -A x64 -DW3W_BUILD_TESTS=ON -DW3W_BUILD_EXAMPLES=ON
+            build: cmake --build build --config Debug --parallel 4
+            test: ctest --test-dir build -C Debug --output-on-failure
+          - name: Ubuntu GCC
+            os: ubuntu-latest
+            cc: gcc
+            cxx: g++
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DW3W_BUILD_TESTS=ON -DW3W_BUILD_EXAMPLES=ON
+            build: cmake --build build --parallel 4
+            test: ctest --test-dir build --output-on-failure
+          - name: Ubuntu Clang
+            os: ubuntu-latest
+            cc: clang
+            cxx: clang++
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DBUILD_SHARED_LIBS=ON -DW3W_BUILD_TESTS=ON -DW3W_BUILD_EXAMPLES=ON
+            build: cmake --build build --parallel 4
+            test: ctest --test-dir build --output-on-failure
+          - name: macOS Apple Clang
+            os: macos-latest
+            configure: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DW3W_BUILD_TESTS=ON -DW3W_BUILD_EXAMPLES=ON
+            build: cmake --build build --parallel 4
+            test: ctest --test-dir build --output-on-failure
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        shell: bash
+        env:
+          CC: ${{ matrix.cc }}
+          CXX: ${{ matrix.cxx }}
+        run: ${{ matrix.configure }}
+
+      - name: Build
+        shell: bash
+        run: ${{ matrix.build }}
+
+      - name: Test
+        shell: bash
+        run: ${{ matrix.test }}
+
+  install-consumer:
+    name: Installed package consumer (${{ matrix.linkage }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - linkage: static
+            shared: "OFF"
+          - linkage: shared
+            shared: "ON"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libcurl4-openssl-dev nlohmann-json3-dev
+
+      - name: Build and install library
+        run: |
+          cmake -S . -B build-install \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_INSTALL_PREFIX="$PWD/stage" \
+            -DBUILD_SHARED_LIBS=${{ matrix.shared }} \
+            -DW3W_FETCH_DEPENDENCIES=OFF \
+            -DW3W_BUILD_TESTS=OFF \
+            -DW3W_BUILD_EXAMPLES=OFF
+          cmake --build build-install --parallel 4
+          cmake --install build-install
+
+      - name: Build separate consumer
+        run: |
+          cmake -S tests/consumer -B build-consumer \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="$PWD/stage"
+          cmake --build build-consumer --parallel 4
+          ./build-consumer/what3words-api-consumer
+
+  sanitizers:
+    name: Linux sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        env:
+          CC: clang
+          CXX: clang++
+        run: |
+          cmake -S . -B build-sanitizers \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DW3W_BUILD_TESTS=ON \
+            -DW3W_BUILD_EXAMPLES=OFF \
+            -DW3W_ENABLE_SANITIZERS=ON
+      - name: Build and test
+        run: |
+          cmake --build build-sanitizers --parallel 4
+          ctest --test-dir build-sanitizers --output-on-failure

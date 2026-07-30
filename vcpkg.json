@@ -1,0 +1,18 @@
+{
+  "name": "what3words-api",
+  "version-string": "1.0.0",
+  "description": "C++ wrapper for the what3words Public API",
+  "builtin-baseline": "40f3c709db80acf154ac4b17a1f83c564ebd022e",
+  "dependencies": [
+    "curl",
+    "nlohmann-json"
+  ],
+  "features": {
+    "tests": {
+      "description": "Dependencies required to build the unit tests",
+      "dependencies": [
+        "catch2"
+      ]
+    }
+  }
+}

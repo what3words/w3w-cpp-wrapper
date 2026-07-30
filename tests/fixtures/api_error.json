@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "BadWords",
+    "message": "words must be a valid 3 word address"
+  }
+}
